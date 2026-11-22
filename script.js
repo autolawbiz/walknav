@@ -1,7 +1,20 @@
+function setStatus(message) {
+
+    document.getElementById(
+        "status-message"
+    ).textContent = message;
+
+}
+
 function startNavigation(
     origin,
     destination
 ) {
+
+    console.log(
+        "startNavigation",
+        new Date().toLocaleTimeString()
+    );
 
     // Directions API を呼び出す
     fetch('getRoute.php', {
@@ -89,6 +102,7 @@ function startNavigation(
             `;
             stepsList.appendChild(stepElement);
         });
+        setStatus("");
     });
 }
 
@@ -96,6 +110,10 @@ const searchBtn =
     document.getElementById("search-btn");
 
 searchBtn.addEventListener("click", async () => {
+
+    setStatus(
+        "現在地を取得中..."
+    );
 
     const destinationInput =
         document.getElementById(
@@ -148,6 +166,10 @@ searchBtn.addEventListener("click", async () => {
 
     if (DEV_MODE) {
 
+        setStatus(
+            "ルートを検索中..."
+        );
+
         const origin = [
             139.630,
             35.450
@@ -163,6 +185,10 @@ searchBtn.addEventListener("click", async () => {
         navigator.geolocation
             .getCurrentPosition(
                 (position) => {
+
+                    setStatus(
+                        "ルートを検索中..."
+                    );
 
                     const origin = [
                         position.coords.longitude,

@@ -54,6 +54,7 @@
       案内開始
     </button>
   </div>
+  <div id="status-message"></div>
   <!--
   <div class="preset-buttons">
     <button id="tokyo-btn">東京駅</button>
@@ -88,88 +89,10 @@
         map.addControl(geolocate);
 
         geolocate.on('geolocate', (e) => {
-            const origin = [e.coords.longitude, e.coords.latitude];
-
-            startNavigation(
-                origin,
-                destination
+            console.log(
+                "current position updated",
+                new Date().toLocaleTimeString()
             );
-            /*// Directions API を呼び出す
-            fetch('getRoute.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    origin: origin,
-                    destination: destination
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                const route = data.routes[0].geometry;
-
-                // 既存のルートを消す（再描画用）
-                if (map.getSource('route')) {
-                    map.removeLayer('route');
-                    map.removeSource('route');
-                }
-
-                // ルートを追加
-                map.addSource('route', {
-                    type: 'geojson',
-                    data: {
-                        type: 'Feature',
-                        geometry: route
-                    }
-                });
-
-                map.addLayer({
-                    id: 'route',
-                    type: 'line',
-                    source: 'route',
-                    paint: {
-                        'line-color': '#007AFF',
-                        'line-width': 5
-                    }
-                });
-
-                const durationMin = Math.round(data.routes[0].duration / 60);
-                const distanceMeters = data.routes[0].distance;
-
-                let distanceText;
-                if (distanceMeters < 1000) {
-                    distanceText = `${Math.round(distanceMeters)} m`;
-                } else {
-                    distanceText = `${(distanceMeters / 1000).toFixed(1)} km`;
-                }
-
-                document.getElementById('route-info').style.display = 'block';
-                document.getElementById('distance').textContent = `距離：${distanceText}`;
-                document.getElementById('duration').textContent = `所要時間：${durationMin}分`;
-
-                // Turn-by-Turn案内表示
-                const steps = data.routes[0].legs[0].steps;
-                const stepsList = document.getElementById("steps");
-
-                // 既存カード削除
-                stepsList.innerHTML = "";
-
-                steps.forEach(step => {
-                    const stepElement = document.createElement('div');
-                    stepElement.className = 'step-card';
-
-                    stepElement.innerHTML = `
-                        <div class="step-instruction">
-                            ${translateInstruction(
-                                step.maneuver.instruction
-                            )}
-                        </div>
-                        <div class="step-distance">
-                            約 ${Math.round(step.distance)}m
-                        </div>
-                    `;
-                    stepsList.appendChild(stepElement);
-                });
-            });*/
         });
     });
 
