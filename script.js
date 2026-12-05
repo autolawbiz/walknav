@@ -106,6 +106,14 @@ function startNavigation(
     });
 }
 
+/*document.getElementById(
+    "candidate-list"
+).innerHTML = `
+    <div>候補1</div>
+    <div>候補2</div>
+    <div>候補3</div>
+`; */
+
 const searchBtn =
     document.getElementById("search-btn");
 
@@ -137,71 +145,105 @@ searchBtn.addEventListener("click", async () => {
     const data =
         await response.json();
 
-    const mapboxId =
-        data.suggestions[0].mapbox_id;
+    document.getElementById(
+        "candidate-list"
+    ).innerHTML =
+        data.suggestions.map(candidate => `
+            <div
+                class="candidate"
+                data-mapbox-id="${candidate.mapbox_id}"
+            >
+                <div class="candidate-name">
+                    ${candidate.name}
+                </div>
 
-    const retrieveUrl =
-        `https://api.mapbox.com/search/searchbox/v1/retrieve/` +
-        `${mapboxId}` +
-        `?session_token=${sessionToken}` +
-        `&access_token=${mapboxgl.accessToken}`;
+                <div class="candidate-distance">
+                    ${candidate.distance}m
+                </div>
+            </div>
+        `).join("");
 
-    const retrieveResponse =
-        await fetch(retrieveUrl);
+    // ←ここに追加
+    document
+        .querySelectorAll(".candidate")
+        .forEach(candidate => {
 
-    const retrieveData =
-        await retrieveResponse.json();
+            candidate.addEventListener(
+                "click",
+                async () => {
+                    const mapboxId =
+                        candidate.dataset.mapboxId;
+                    
+                    console.log(mapboxId);
 
-    const lng =
-        retrieveData.features[0]
-            .geometry.coordinates[0];
+                    const retrieveUrl =
+                        `https://api.mapbox.com/search/searchbox/v1/retrieve/` +
+                        `${mapboxId}` +
+                        `?session_token=${sessionToken}` +
+                        `&access_token=${mapboxgl.accessToken}`;
 
-    const lat =
-        retrieveData.features[0]
-            .geometry.coordinates[1];
+                    const retrieveResponse =
+                        await fetch(retrieveUrl);
 
-    destination = [lng, lat];
+                    const retrieveData =
+                        await retrieveResponse.json();
 
-    const DEV_MODE = true;
+                    /*console.log(
+                        JSON.stringify(retrieveData, null, 2)
+                    ); */
 
-    if (DEV_MODE) {
+                    const lng =
+                        retrieveData.features[0]
+                            .geometry.coordinates[0];
 
-        setStatus(
-            "ルートを検索中..."
-        );
+                    const lat =
+                        retrieveData.features[0]
+                            .geometry.coordinates[1];
 
-        const origin = [
-            139.630,
-            35.450
-        ];
+                    destination = [lng, lat];
 
-        startNavigation(
-            origin,
-            destination
-        );
+                    const DEV_MODE = true;
 
-    } else {
+                    if (DEV_MODE) {
 
-        navigator.geolocation
-            .getCurrentPosition(
-                (position) => {
+                        setStatus(
+                            "ルートを検索中..."
+                        );
 
-                    setStatus(
-                        "ルートを検索中..."
-                    );
+                        const origin = [
+                            139.630,
+                            35.450
+                        ];
 
-                    const origin = [
-                        position.coords.longitude,
-                        position.coords.latitude
-                    ];
+                        startNavigation(
+                            origin,
+                            destination
+                        );
 
-                    startNavigation(
-                        origin,
-                        destination
-                    );
+                    } else {
 
+                        navigator.geolocation
+                            .getCurrentPosition(
+                                (position) => {
+
+                                    setStatus(
+                                        "ルートを検索中..."
+                                    );
+
+                                    const origin = [
+                                        position.coords.longitude,
+                                        position.coords.latitude
+                                    ];
+
+                                    startNavigation(
+                                        origin,
+                                        destination
+                                    );
+
+                                }
+                            );
+                    }
                 }
             );
-
-    }
+        });    
 });
